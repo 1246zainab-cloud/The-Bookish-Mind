@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - The Bookish Mind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+</head>
+<body>
+
+  <section class="auth-section">
+    <div class="auth-card">
+      <a href="index.html" class="logo-text" style="display:block;">The <span>Bookish</span> Mind</a>
+      <h2>Admin Login</h2>
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="admin@bookishmind.com" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="admin123" required>
+        </div>
+        <button type="submit" class="auth-btn">
+          <i class="fas fa-lock"></i> Sign In
+        </button>
+      </form>
+      <div class="auth-links">
+        <p><a href="index.html"><i class="fas fa-arrow-left"></i> Back to Home</a></p>
+        <p style="margin-top:var(--space-sm);font-size:0.8rem;color:var(--color-medium-gray);">
+          Demo: admin@bookishmind.com / admin123
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.getElementById('admin-login-form')?.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      
+      // Simple admin login check
+      if (email === 'admin@bookishmind.com' && password === 'admin123') {
+        sessionStorage.setItem('tbm_admin', 'true');
+        sessionStorage.setItem('tbm_admin_name', 'Administrator');
+        window.location.href = 'dashboard.html';
+      } else {
+        alert('Invalid credentials. Use: admin@bookishmind.com / admin123');
+      }
+    });
+  </script>
+</body>
+</html>

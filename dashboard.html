@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - The Bookish Mind Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Lato:wght@300;400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+</head>
+<body class="admin-body">
+
+  <div class="admin-wrapper">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <div>
+          <div class="logo-text">The <span>Bookish</span> Mind</div>
+          <span class="admin-badge">Admin</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a class="nav-item active" data-page="dashboard" href="dashboard.html">
+          <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a class="nav-item" data-page="products" href="dashboard.html?page=products">
+          <i class="fas fa-book"></i> Products
+        </a>
+        <a class="nav-item" data-page="add-product" href="dashboard.html?page=add-product">
+          <i class="fas fa-plus-circle"></i> Add Product
+        </a>
+        <a class="nav-item" data-page="orders" href="dashboard.html?page=orders">
+          <i class="fas fa-shopping-bag"></i> Orders
+        </a>
+        <a class="nav-item" data-page="customers" href="dashboard.html?page=customers">
+          <i class="fas fa-users"></i> Customers
+        </a>
+        <a class="nav-item" data-page="reports" href="dashboard.html?page=reports">
+          <i class="fas fa-chart-bar"></i> Reports
+        </a>
+
+        <div class="nav-section">System</div>
+        <a class="nav-item" id="admin-logout" href="#">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+        <a class="nav-item" href="index.html">
+          <i class="fas fa-external-link-alt"></i> View Site
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <!-- Topbar -->
+      <div class="admin-topbar">
+        <button class="admin-toggle-sidebar">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="admin-search">
+          <i class="fas fa-search" style="color:var(--color-medium-gray);margin-right:var(--space-sm);"></i>
+          <input type="text" id="admin-product-search" placeholder="Search products...">
+        </div>
+        <div class="admin-profile">
+          <div class="admin-notifications">
+            <i class="fas fa-bell"></i>
+            <span class="notif-count">0</span>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.85rem;font-weight:600;" id="admin-name">Administrator</div>
+            <div style="font-size:0.72rem;color:var(--color-medium-gray);">Admin</div>
+          </div>
+          <img src="https://via.placeholder.com/40x40?text=A" alt="Admin" class="admin-avatar">
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="admin-content" id="admin-content-area">
+        <!-- Dashboard content loaded dynamically -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal overlay for order details -->
+  <div class="modal-overlay">
+    <div class="modal-content"></div>
+  </div>
+
+  <!-- Notification -->
+  <div class="notification" id="global-notification"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    // Dynamic page routing within dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const page = urlParams.get('page') || 'dashboard';
+      loadAdminPage(page);
+
+      // Sidebar nav clicks
+      document.querySelectorAll('.sidebar-nav .nav-item[data-page]').forEach(item => {
+        item.addEventListener('click', function(e) {
+          e.preventDefault();
+          const pg = this.dataset.page;
+          window.history.pushState({}, '', `dashboard.html?page=${pg}`);
+          loadAdminPage(pg);
+          document.querySelectorAll('.sidebar-nav .nav-item').forEach(n => n.classList.remove('active'));
+          this.classList.add('active');
+          // Close sidebar on mobile
+          if (window.innerWidth <= 768) {
+            document.querySelector('.admin-sidebar').classList.remove('open');
+          }
+        });
+      });
+    });
+
+    function loadAdminPage(page) {
+      const content = document.getElementById('admin-content-area');
+      if (!content) return;
+
+      switch (page) {
+        case 'dashboard':
+          loadDashboardView(content);
+          break;
+        case 'products':
+          loadProductsView(content);
+          break;
+        case 'add-product':
+          loadAddProductView(content);
+          break;
+        case 'orders':
+          loadOrdersView(content);
+          break;
+        case 'customers':
+          loadCustomersView(content);
+          break;
+        case 'reports':
+          loadReportsView(content);
+          break;
+        default:
+          loadDashboardView(content);
+      }
+    }
+
+    function loadDashboardView(container) {
+      container.innerHTML = `
+        <div class="stats-grid"><!-- Populated by JS --></div>
+        <div class="dashboard-panels">
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i class="fas fa-clock"></i> Recent Orders</h3>
+              <span class="panel-action" onclick="loadAdminPage('orders')">View All</span>
+            </div>
+            <div class="panel-body">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="recent-orders-table"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3><i class="fas fa-bolt"></i> Recent Activity</h3>
+            </div>
+            <div class="panel-body" id="activity-list"></div>
+          </div>
+        </div>
+      `;
+      // Load data via AdminApp
+      if (typeof AdminApp !== 'undefined') {
+        AdminApp.loadDashboard();
+      }
+    }
+
+    function loadProductsView(container) {
+      container.innerHTML = `
+        <div class="admin-form-section" style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;padding:0;border:none;">All Products</h2>
+          <a href="dashboard.html?page=add-product" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add New</a>
+        </div>
+        <div class="admin-form-section">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Sales</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="products-table"></tbody>
+          </table>
+        </div>
+      `;
+      if (typeof AdminApp !== 'undefined') {
+        AdminApp.loadProductsTable();
+      }
+    }
+
+    function loadAddProductView(container) {
+      container.innerHTML = `
+        <div class="admin-form-section">
+          <h2 id="form-title">Add New Product</h2>
+          <form class="admin-form" id="product-form">
+            <div class="form-group">
+              <label>Book Title *</label>
+              <input type="text" name="title" required>
+            </div>
+            <div class="form-group">
+              <label>Author *</label>
+              <input type="text" name="author" required>
+            </div>
+            <div class="form-group">
+              <label>Publisher</label>
+              <input type="text" name="publisher">
+            </div>
+            <div class="form-group">
+              <label>ISBN</label>
+              <input type="text" name="isbn">
+            </div>
+            <div class="form-group">
+              <label>Language</label>
+              <select name="language">
+                <option value="English">English</option>
+                <option value="Urdu">Urdu</option>
+                <option value="Arabic">Arabic</option>
+                <option value="Persian">Persian</option>
+                <option value="French">French</option>
+                <option value="Spanish">Spanish</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Publication Date</label>
+              <input type="date" name="publicationDate">
+            </div>
+            <div class="form-group">
+              <label>Edition</label>
+              <input type="text" name="edition">
+            </div>
+            <div class="form-group">
+              <label>Category *</label>
+              <select name="category" required>
+                <option value="">Select Category</option>
+                <option value="Fiction">Fiction</option>
+                <option value="Non-Fiction">Non-Fiction</option>
+                <option value="Romantic">Romantic</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Action">Action</option>
+                <option value="Dramatic">Dramatic</option>
+                <option value="Learning">Learning</option>
+                <option value="Mystery">Mystery</option>
+                <option value="Thriller">Thriller</option>
+                <option value="Science Fiction">Science Fiction</option>
+                <option value="Fantasy">Fantasy</option>
+                <option value="Biography">Biography</option>
+                <option value="History">History</option>
+                <option value="Children's Books">Children's Books</option>
+                <option value="Self-Help">Self-Help</option>
+                <option value="Informative">Informative</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Genre</label>
+              <input type="text" name="genre">
+            </div>
+            <div class="form-group full-width">
+              <label>Description</label>
+              <textarea name="description" maxlength="2000"></textarea>
+              <div class="char-count"><span id="desc-chars">0</span>/2000</div>
+            </div>
+            <div class="form-group">
+              <label>Pages</label>
+              <input type="number" name="pages" min="1">
+            </div>
+            <div class="form-group">
+              <label>Stock Quantity</label>
+              <input type="number" name="stock" min="0" value="10">
+            </div>
+            <div class="form-group">
+              <label>Original Price (Rs.)</label>
+              <input type="number" name="price" min="0" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label>Discount Price (Rs.)</label>
+              <input type="number" name="discountPrice" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+              <label>Upload Cover Images</label>
+              <div class="file-input-wrapper">
+                <input type="file" name="images" accept="image/*" multiple>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Preview Video URL</label>
+              <input type="text" name="previewVideo" placeholder="YouTube or video URL">
+            </div>
+            <div class="form-group">
+              <label>Product Badges & Status</label>
+              <div class="checkbox-group">
+                <label><input type="checkbox" name="featured"> Featured</label>
+                <label><input type="checkbox" name="bestSeller"> Best Seller</label>
+                <label><input type="checkbox" name="newArrival"> New Arrival</label>
+                <label><input type="checkbox" name="inStock" checked> In Stock</label>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="form-submit-btn"><i class="fas fa-save"></i> Add Product</button>
+              <button type="reset" class="btn btn-outline"><i class="fas fa-undo"></i> Reset</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      // Character counter for description
+      const descTextarea = container.querySelector('textarea[name="description"]');
+      const charSpan = container.querySelector('#desc-chars');
+      if (descTextarea && charSpan) {
+        descTextarea.addEventListener('input', () => {
+          charSpan.textContent = descTextarea.value.length;
+        });
+      }
+
+      if (typeof AdminApp !== 'undefined') {
+        AdminApp.setupProductForm();
+      }
+    }
+
+    function loadOrdersView(container) {
+      container.innerHTML = `
+        <div class="admin-form-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-md);">
+          <h2 style="margin:0;padding:0;border:none;">Order Management</h2>
+          <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+            <select id="order-status-filter" style="padding:0.5rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="processing">Processing</option>
+              <option value="shipped">Shipped</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <input type="text" id="order-search" placeholder="Search orders..." style="padding:0.5rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);">
+          </div>
+        </div>
+        <div class="admin-form-section">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="all-orders-table"></tbody>
+          </table>
+        </div>
+      `;
+      if (typeof AdminApp !== 'undefined') {
+        AdminApp.setupOrderManagement();
+      }
+    }
+
+    function loadCustomersView(container) {
+      container.innerHTML = `
+        <div class="admin-form-section">
+          <h2>Customer Management</h2>
+        </div>
+        <div class="admin-form-section">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="customers-table"></tbody>
+          </table>
+        </div>
+      `;
+      if (typeof AdminApp !== 'undefined') {
+        AdminApp.setupCustomerManagement();
+      }
+    }
+
+    function loadReportsView(container) {
+      container.innerHTML = `<div id="sales-report-container"></div>`;
+      if (typeof AdminApp !== 'undefined') {
+        AdminApp.loadSalesReport();
+      }
+    }
+  </script>
+</body>
+</html>
